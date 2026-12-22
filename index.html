@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دفتر حساب شخصی</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f6a70">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="دفتر حسابداری شخصی فارسی برای ثبت درآمد، هزینه، انتقال و حساب‌های بانکی به تومان. شامل گزارش دسته‌بندی‌ها و پشتیبان‌گیری. Persian personal finance and expense tracker.">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f0f5f5;--card:#fff;--ink:#11262b;--mute:#5b6f74;--line:#d6e1e2;--teal:#0f6a70;--in:#177a55;--out:#b93a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1a1d;--card:#15272b;--ink:#e6f0f1;--mute:#98adb1;--line:#2a4146;--teal:#4fb8bd;--in:#55c796;--out:#f07c7c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1a1d;--card:#15272b;--ink:#e6f0f1;--mute:#98adb1;--line:#2a4146;--teal:#4fb8bd;--in:#55c796;--out:#f07c7c}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 Vazirmatn,Tahoma,sans-serif}
+main{max-width:560px;margin:auto;padding:16px}
+h1{margin:0;font-size:28px}h2{font-size:18px;margin:0 0 8px}
+p,small,label{color:var(--mute)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.row>label{flex:1;min-width:0}
+label{display:block;font-size:13px;margin-bottom:8px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+button{cursor:pointer;width:auto}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.primary{background:var(--teal);color:var(--card);width:100%;font-weight:600}
+.seg{display:flex;gap:8px;margin-bottom:10px}.seg button{flex:1}
+.seg .on{border-color:var(--teal);color:var(--teal);font-weight:800}
+nav{display:flex;border-bottom:1px solid var(--line);margin-bottom:14px}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;border-radius:0}
+nav .on{color:var(--teal);border-color:var(--teal);font-weight:800}
+.num{font-weight:800;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.big{font-size:21px}.in{color:var(--in)}.out{color:var(--out)}
+.item{border-bottom:1px solid var(--line);padding:8px 0}
+.item button{font-size:12px;padding:2px 10px}
+.bar{height:6px;background:var(--out);border-radius:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>دفتر حساب شخصی</h1>
+<p>مبالغ به تومان. اطلاعات فقط روی همین دستگاه ذخیره می‌شود؛ از بخش «گزارش» پشتیبان بگیرید.</p>
+<div id="sum"></div>
+<div class="row">
+<label>بازه زمانی<select id="fp"><option value="">همه</option><option value="m">این ماه</option><option value="y">امسال</option></select></label>
+<label>حساب<select id="fa"></select></label>
+<label>نوع<select id="ft"><option value="">همه</option><option value="out">هزینه</option><option value="in">درآمد</option><option value="tr">انتقال</option></select></label>
+</div>
+<nav id="nav"><button data-t="list" class="on">ثبت و فهرست</button><button data-t="rep">گزارش</button><button data-t="acc">حساب‌ها</button></nav>
+
+<section id="list">
+<div class="box">
+<h2 id="formTitle">تراکنش جدید</h2>
+<div class="seg" id="seg"><button data-v="out">هزینه</button><button data-v="in">درآمد</button><button data-v="tr">انتقال</button></div>
+<label>مبلغ<input id="amt" inputmode="numeric" placeholder="مثلاً ۲۵۰,۰۰۰"></label>
+<div class="row"><label><span id="fromL">حساب</span><select id="acc"></select></label><label id="toW">به حساب<select id="to"></select></label><label id="catW">دسته<select id="cat"></select></label></div>
+<div class="row"><label>تاریخ (شمسی)<input id="date" inputmode="numeric"></label><label>توضیح<input id="note"></label></div>
+<button class="primary" id="save">ثبت تراکنش</button>
+<div id="msg" role="status"></div>
+</div>
+<div class="box"><input id="q" placeholder="جستجو در توضیح و دسته"><div id="items"></div></div>
+</section>
+
+<section id="rep" hidden>
+<div class="box"><h2>هزینه به تفکیک دسته</h2><div id="cats"></div></div>
+<div class="box"><h2>پشتیبان‌گیری</h2>
+<p>متن پشتیبان را کپی کنید و جای امنی نگه دارید. برای بازیابی، همان متن را اینجا بچسبانید.</p>
+<textarea id="bk" rows="4" dir="ltr"></textarea>
+<div class="seg"><button id="exp">ساخت و کپی پشتیبان</button><button id="imp">بازیابی از متن</button></div>
+<div id="bmsg" role="status"></div></div>
+</section>
+
+<section id="acc_s" hidden>
+<div class="box" id="accList"></div>
+<div class="box"><h2>حساب جدید</h2>
+<label>نام بانک یا حساب<input id="an" placeholder="مثلاً بانک ملت"></label>
+<label>موجودی اولیه<input id="ab" inputmode="numeric" placeholder="۰"></label>
+<button class="primary" id="addAcc">افزودن حساب</button></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='daftar-v1';
+let db={acc:[{id:1,name:'نقدی',start:0}],tx:[]},type='out',edit=null,armed=null;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.acc&&s.tx)db=s}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){$('msg').textContent='ذخیره نشد؛ از بخش گزارش پشتیبان بگیرید.'}};
+const latin=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const num=s=>Number(latin(s).replace(/[,٬\s]/g,''));
+const fa=n=>n.toLocaleString('fa-IR');
+const money=(n,c='')=>`<span class="num ${c}">${fa(n)}</span>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const today=()=>{const p={};new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return `${p.year}/${p.month}/${p.day}`};
+const cats={out:['خوراک','خرید','حمل‌ونقل','مسکن','قبوض','درمان','تفریح','آموزش','اقساط','سایر'],in:['حقوق','پروژه','فروش','سود','هدیه','سایر']};
+const name=id=>esc((db.acc.find(a=>a.id==id)||{}).name||'—');
+const balance=a=>db.tx.reduce((b,t)=>{if(t.acc==a.id)b+=t.type=='in'?t.amt:-t.amt;if(t.type=='tr'&&t.to==a.id)b+=t.amt;return b},a.start);
+
+function form(){
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.v==type));
+  $('toW').hidden=type!='tr';$('catW').hidden=type=='tr';$('fromL').textContent=type=='tr'?'از حساب':'حساب';
+  $('cat').innerHTML=(cats[type]||[]).map(c=>`<option>${c}</option>`).join('');
+  $('formTitle').textContent=edit?'ویرایش تراکنش':'تراکنش جدید';
+  $('save').textContent=edit?'ذخیره تغییرات':'ثبت تراکنش';
+}
+function options(){
+  const o=db.acc.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+  for(const id of ['acc','to','fa']){const v=$(id).value;$(id).innerHTML=(id=='fa'?'<option value="">همه</option>':'')+o;if([...$(id).options].some(x=>x.value==v))$(id).value=v}
+}
+function render(){
+  const p=$('fp').value,d=today(),a=$('fa').value,t=$('ft').value;
+  const rows=db.tx.filter(x=>(!p||x.date.startsWith(d.slice(0,p=='m'?7:4)))&&(!a||x.acc==a||x.to==a)&&(!t||x.type==t)).sort((x,y)=>y.date.localeCompare(x.date)||y.id-x.id);
+  const total=k=>rows.reduce((s,x)=>s+(x.type==k?x.amt:0),0),i=total('in'),o=total('out');
+  $('sum').innerHTML=[['درآمد',i,'in'],['هزینه',o,'out'],[`خالص (${fa(rows.length)} تراکنش)`,i-o,i<o?'out':'in']].map(r=>`<div class="box row"><small>${r[0]}</small>${money(r[1],'big '+r[2])}</div>`).join('');
+  const q=$('q').value.trim();
+  $('items').innerHTML=rows.filter(x=>(x.note+' '+x.cat).includes(q)).map(x=>`<div class="item"><div class="row"><b>${x.type=='tr'?'انتقال':esc(x.cat)}</b>${money(x.amt,x.type)}</div><small>${esc(latin(x.date)).replace(/\d/g,n=>fa(+n))}، ${name(x.acc)}${x.type=='tr'?' به '+name(x.to):''} ${esc(x.note)}</small><div class="row" style="justify-content:flex-end"><button data-e="${x.id}">ویرایش</button><button data-d="${x.id}">${armed=='t'+x.id?'تأیید حذف':'حذف'}</button></div></div>`).join('')||'<p>تراکنشی برای نمایش نیست. از فرم بالا اولین مورد را ثبت کنید.</p>';
+  const g={};rows.filter(x=>x.type=='out').forEach(x=>g[x.cat]=(g[x.cat]||0)+x.amt);
+  $('cats').innerHTML=Object.entries(g).sort((x,y)=>y[1]-x[1]).map(([c,v])=>`<div class="item"><div class="row"><span>${esc(c)}</span>${money(v)}</div><div class="bar" style="width:${v/o*100}%"></div></div>`).join('')||'<p>در این بازه هزینه‌ای ثبت نشده است.</p>';
+  $('accList').innerHTML='<h2>موجودی حساب‌ها</h2>'+db.acc.map(c=>{const b=balance(c);return `<div class="item row"><span>${esc(c.name)}</span><span>${money(b,b<0?'out':'in')} <button data-a="${c.id}">${armed=='a'+c.id?'تأیید حذف':'حذف'}</button></span></div>`}).join('')+`<div class="row"><b>جمع کل</b>${money(db.acc.reduce((s,c)=>s+balance(c),0),'big')}</div><small id="amsg"></small>`;
+}
+const reset=()=>{edit=null;$('amt').value=$('note').value='';$('date').value=today();form()};
+$('seg').onclick=e=>{if(e.target.dataset.v){type=e.target.dataset.v;form()}};
+$('nav').onclick=e=>{const k=e.target.dataset.t;if(!k)return;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b==e.target));$('list').hidden=k!='list';$('rep').hidden=k!='rep';$('acc_s').hidden=k!='acc'};
+$('amt').oninput=$('ab').oninput=e=>{const s=latin(e.target.value),n=s.replace(/\D/g,'');e.target.value=(e.target.id=='ab'&&s.startsWith('-')?'-':'')+(n?Number(n).toLocaleString('en-US'):'')};
+$('save').onclick=()=>{
+  const amt=num($('amt').value),date=latin($('date').value.trim()),acc=+$('acc').value,to=+$('to').value;
+  const err=!(amt>0)?'مبلغ را وارد کنید.':!/^1[34]\d\d\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])$/.test(date)?'تاریخ را به شکل ۱۴۰۵/۱۰/۰۱ بنویسید.':!acc?'ابتدا یک حساب بسازید.':type=='tr'&&acc==to?'برای انتقال دو حساب متفاوت انتخاب کنید.':'';
+  if(err){$('msg').textContent=err;return}
+  const t={id:edit||Date.now(),type,amt,date,acc,to:type=='tr'?to:null,cat:type=='tr'?'انتقال':$('cat').value,note:$('note').value.trim()};
+  db.tx=db.tx.filter(x=>x.id!=t.id).concat(t);
+  $('msg').textContent=edit?'تغییرات ذخیره شد.':'تراکنش ثبت شد.';persist();reset();render();
+};
+$('items').onclick=e=>{
+  const {e:ed,d}=e.target.dataset;
+  if(ed){const x=db.tx.find(x=>x.id==ed);edit=x.id;type=x.type;form();$('amt').value=x.amt.toLocaleString('en-US');$('date').value=x.date;$('note').value=x.note;$('acc').value=x.acc;if(x.to)$('to').value=x.to;else $('cat').value=x.cat;$('formTitle').scrollIntoView()}
+  if(d){if(armed=='t'+d){db.tx=db.tx.filter(x=>x.id!=d);if(edit==d)reset();armed=null;persist()}else armed='t'+d;render()}
+};
+$('accList').onclick=e=>{
+  const id=e.target.dataset.a;if(!id)return;
+  if(db.tx.some(t=>t.acc==id||t.to==id)){$('amsg').textContent='این حساب تراکنش دارد. ابتدا تراکنش‌هایش را حذف یا منتقل کنید.';return}
+  if(armed=='a'+id){db.acc=db.acc.filter(a=>a.id!=id);armed=null;persist();options()}else armed='a'+id;
+  render();
+};
+$('addAcc').onclick=()=>{const n=$('an').value.trim();if(!n){$('an').placeholder='نام حساب را بنویسید';$('an').focus();return}db.acc.push({id:Date.now(),name:n,start:num($('ab').value)||0});$('an').value=$('ab').value='';persist();options();render()};
+$('exp').onclick=async()=>{$('bk').value=JSON.stringify(db);try{await navigator.clipboard.writeText($('bk').value);$('bmsg').textContent='پشتیبان کپی شد.'}catch(e){$('bk').select();$('bmsg').textContent='متن انتخاب شد؛ آن را دستی کپی کنید.'}};
+let sure=false;
+$('imp').onclick=()=>{try{const s=JSON.parse($('bk').value);if(!Array.isArray(s.acc)||!Array.isArray(s.tx))throw 0;
+  if(!sure){sure=true;$('bmsg').textContent='داده‌های فعلی جایگزین می‌شود. برای تأیید دوباره بزنید.';return}
+  const ok=s.acc.every(a=>Number.isFinite(a.id)&&Number.isFinite(a.start))&&s.tx.every(t=>Number.isFinite(t.id)&&Number.isFinite(t.amt)&&['in','out','tr'].includes(t.type)&&typeof t.date=='string');if(!ok)throw 0;
+  db=s;sure=false;persist();options();reset();render();$('bmsg').textContent='بازیابی شد.'}catch(e){sure=false;$('bmsg').textContent='متن پشتیبان معتبر نیست.'}};
+$('bk').oninput=()=>sure=false;
+for(const id of ['fp','fa','ft','q'])$(id).oninput=render;
+options();reset();render();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
